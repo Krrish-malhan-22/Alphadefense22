@@ -35,20 +35,32 @@ Final shape: (590540, 160)
 
 import pandas as pd
 import numpy as np
-eda5_df = pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\eda5_output.csv")
+eda5_df = pd.read_csv(r"C:\Users\pc\eda5.1_output.csv")
 print(f"EDA5 output shape: {eda5_df.shape}")
 print(eda5_df.columns.tolist())
 correlation=eda5_df.corr()['isFraud'].sort_values(ascending=False)
 print(correlation.head(10))
 print(correlation.tail(10))
+print(correlation.drop('isFraud').abs().sort_values(ascending=False).head(15))
 
 corr_matrix = eda5_df.drop(columns=['isFraud']).corr()
 
 upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
 high_corr_pairs = upper.stack()
-high_corr_pairs = high_corr_pairs[abs(high_corr_pairs) > 0.8].sort_values(ascending=False)
-print(high_corr_pairs)
+high_corr_pairs = high_corr_pairs[abs(high_corr_pairs) > 0.9].sort_values(ascending=False)
+print(len(high_corr_pairs))
+print(high_corr_pairs.head(60))
 print(correlation[['id_29_Found', 'id_28_Found', 'id_15_Found', 'id_16_Found', 'V72', 'V1','ProductCD_S', 'ProductCD_W', 'V41','id_29_NotFound','id_28_New','id_15_New','id_16_NotFound']])
-new_correlation=eda5_df.drop(columns=['V1', 'id_28_Found', 'id_15_Found', 'V41', 'id_29_NotFound', 'id_16_NotFound'])
-print(new_correlation.shape)
-new_correlation.to_csv(r"C:\Users\krrishmalhan122\AlphaDefense\eda6_output.csv", index=False)
+involved = sorted(set(high_corr_pairs.index.get_level_values(0)) | set(high_corr_pairs.index.get_level_values(1)))
+print(correlation[involved].sort_values(key=abs, ascending=False).to_string())
+print(high_corr_pairs.iloc[60:])
+drop_list = ['V1','V41','V72','V18','V94','V79','V33','V13','V54','V76','V300','V90','V69','V113','V129','V313','V19',  'id_28_Found','id_15_Found','id_16_Found','id_29_NotFound','id_16_NotFound','id_35_F','id_36_F','C7','C10','C11','C1']
+assert len(drop_list) == len(set(drop_list)) == 28
+assert all(c in eda5_df.columns for c in drop_list)
+
+eda6_df = eda5_df.drop(columns=drop_list)
+print(eda6_df.shape)                                   # expect (590540, 189)
+assert eda6_df.select_dtypes('object').shape[1] == 0
+assert np.isinf(eda6_df).sum().sum() == 0
+print(eda6_df['isFraud'].mean())                       # expect about 0.035
+eda6_df.to_csv(r"C:\Users\pc\eda6_output.csv", index=False)
