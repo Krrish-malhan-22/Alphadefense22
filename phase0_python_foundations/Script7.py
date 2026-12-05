@@ -1,7 +1,7 @@
 # ============================================================
 # AlphaDefense — Script 7: CSV + Pandas
 # Topic: Loading, Exploring, and Cleaning IEEE-CIS Fraud Data
-# Author: Krrish Malhan
+# Author: Krrish Malhan 
 # GitHub: ksindustries2024-lgtm/Alphadefense22
 # ============================================================
 # WHAT: Loads IEEE-CIS transaction and identity CSVs,
@@ -17,13 +17,13 @@ import numpy as np
 print("STEP 1: Loading raw datasets...")
 
 # Peek at a small sample to find float64 columns, so the real load uses float32
-sample = pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\train_transaction.csv", nrows=1000)
+sample = pd.read_csv(r"C:\Users\pc\train_transaction.csv\train_transaction.csv", nrows=1000)
 float_cols = sample.select_dtypes(include='float64').columns.tolist()
 dtype_map = {col: 'float32' for col in float_cols}
 del sample  # free the small sample, no longer needed
 
 # train_identity is small — load normally
-train_identity = pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\train_identity.csv")
+train_identity = pd.read_csv(r"C:\Users\pc\train_identity.csv\train_identity.csv")
 print(f"Raw identity shape: {train_identity.shape}")
 
 # train_transaction is large — read AND merge in chunks
@@ -31,10 +31,9 @@ print("STEP 2: Reading and merging in chunks...")
 merged_chunks = []
 chunk_num = 0
 for chunk in pd.read_csv(
-    r"C:\Users\krrishmalhan122\AlphaDefense\train_transaction.csv",
+    r"C:\Users\pc\train_transaction.csv\train_transaction.csv",
     dtype=dtype_map,
-    chunksize=100000
-):
+    chunksize=100000):
     chunk_num += 1
     merged_piece = pd.merge(chunk, train_identity, on='TransactionID', how='left')
     merged_chunks.append(merged_piece)
@@ -64,5 +63,5 @@ print(f"Shape after dropping high-null features: {df.shape}")
 
 # STEP 6: Save
 print("STEP 6: Saving clean_data.csv...")
-df.to_csv(r"C:\Users\krrishmalhan122\AlphaDefense\clean_data.csv", index=False)
+df.to_csv(r"C:\Users\pc\clean_data.csv", index=False)
 print("\n[SUCCESS] Saved clean_data.csv. Ready for Script 8!")
