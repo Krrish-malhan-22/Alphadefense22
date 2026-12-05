@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt#for better visualization of the output
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 import json
 
-df=pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\clean_data.csv")
+df=pd.read_csv(r"C:\Users\pc\clean_data.csv")
 # Load only the V-columns + isFraud (memory-safe: don't reload the whole 394-col file if you already have df in memory from Script 7)
 # If starting fresh in this script, specify dtype at read time like you learned in EDA-1 — don't skip that lesson here.
 
@@ -99,10 +99,10 @@ if RECOMPUTE_VIF:
             vif_value = variance_inflation_factor(block_array, i)
             vif_results[block_df.columns[i]] = vif_value
             print(f"VIF for {block_df.columns[i]}: {vif_value}")
-    with open(r"C:\Users\krrishmalhan122\AlphaDefense\vif_results.json", 'w') as f:
+    with open(r"C:\Users\pc\vif_results.json", 'w') as f:
         json.dump(vif_results, f)
 else:
-    with open(r"C:\Users\krrishmalhan122\AlphaDefense\vif_results.json", 'r') as f:
+    with open(r"C:\Users\pc\vif_results.json", 'r') as f:
         vif_results = json.load(f)   
 
 
@@ -170,8 +170,9 @@ print(f"Final columns to keep (length {len(columns_to_keep)}),smample: {columns_
 
 print('V95' in columns_to_keep, 'V96' in columns_to_keep, 'V97' in columns_to_keep)
 # Only AFTER all 12 blocks have run and columns_to_keep has everyone's survivors:
-null_fill[columns_to_keep + ['isFraud', 'TransactionID']].to_csv(r"C:\Users\krrishmalhan122\AlphaDefense\eda4_output.csv", index=False)
+null_fill[columns_to_keep + ['isFraud', 'TransactionID']].to_csv(r"C:\Users\pc\eda4_output.csv", index=False)
 print(f"Saved {len(columns_to_keep)} features + isFraud + TransactionID to {df}")
 print('TransactionID' in null_fill.columns)
 #for eda 5 merging we add transaction id as to merge eda3 and eda4 csv for eda5 csv
-
+print("eda4 all process are done")
+       
