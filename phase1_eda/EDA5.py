@@ -8,7 +8,7 @@ leak-free, merges everything into the final EDA-5 feature set.
 """
 
 import pandas as pd
-df=pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\clean_data.csv")
+df=pd.read_csv(r"C:\Users\pc\clean_data.csv")
 df = df.sort_values('TransactionDT').reset_index(drop=True)  # mandatory — confirm this runs before any encoding
 # Columns you're checking for
 target_cols = ['ProductCD', 'card1', 'card2', 'card3', 'card4', 'card5', 'card6',
@@ -29,10 +29,14 @@ auto_categorical=df.select_dtypes(include=['object']).columns.tolist()
 known_categorical_but_numeric=['card1','card2','card3','card5','addr1','addr2']
 
 #considering all the columns which are categorical
-all_categorical_cols=list(set(auto_categorical+known_categorical_but_numeric))
+all_categorical_cols=sorted(set(auto_categorical+known_categorical_but_numeric))
 
 print(f"Total categorical columns found: {len(all_categorical_cols)}")
 print("Categorical columns:", all_categorical_cols)
+key_cols = ['TransactionID', 'TransactionDT', 'isFraud']
+v_cols = [c for c in df.columns if c.startswith('V') and c[1:].isdigit()]
+other_numeric = [c for c in df.columns if c not in set(key_cols) | set(v_cols) | set(all_categorical_cols)]
+print(len(other_numeric), other_numeric)
 
 #finding uniques numbers of the categories exist in each columns
 for col in all_categorical_cols:
@@ -48,7 +52,7 @@ print("One-hot bucket:", onehot_cols)
 print("Target encoding bucket:", target_enc_cols)
 
 # Step B: one-hot encoding — pandas has this built in, one line, whole bucket at once
-df_onehot = pd.get_dummies(df[onehot_cols], columns=onehot_cols)
+df_onehot = pd.get_dummies(df[onehot_cols], columns=onehot_cols,dtype='int8')
 
 #stepc:here use cumsum-total fraud values as those only contribute
 K = 10  # smoothing strength — you can tune this later
@@ -77,29 +81,40 @@ for col in target_enc_cols:
 fraud_rows = df[df['isFraud'] == 1]
 print(fraud_rows[['card1', 'isFraud', 'card1_encoded']].head(10))    
 
-eda4_df = pd.read_csv(r"C:\Users\krrishmalhan122\AlphaDefense\eda4_output.csv")
+eda4_df = pd.read_csv(r"C:\Users\pc\eda4_output.csv")
 
 target_encoded_cols = [f'{col}_encoded' for col in target_enc_cols]
 df_target_encoded = df[['TransactionID'] + target_encoded_cols]
 df_onehot_with_id = pd.concat([df[['TransactionID']], df_onehot], axis=1)
+df_other = df[['TransactionID'] + other_numeric]
 
-df_final = eda4_df.merge(df_target_encoded, on='TransactionID', how='left')
-df_final = df_final.merge(df_onehot_with_id, on='TransactionID', how='left')
+df_final=eda4_df.merge(df_target_encoded,on='TransactionID',how='left',validate='one_to_one')
+df_final=df_final.merge(df_onehot_with_id,on='TransactionID',how='left',validate='one_to_one')
+df_final = df_final.merge(df_other, on='TransactionID', how='left', validate='one_to_one')
+print("Added", len(other_numeric), "non-V columns, shape now:", df_final.shape)
 
-print("NaN count:", df_final.isna().sum().sum())
-print("Row count:", len(df_final))
-print("Columns:", df_final.shape[1])
-print(df['TransactionID'].isna().sum())      # should be 0
-print(df['TransactionID'].duplicated().sum()) # should be 0 — each transaction appears once
+assert len(df_final)==len(df)==590540
+assert df_final['TransactionID'].is_unique
+assert df_final['isFraud'].sum()==df['isFraud'].sum()
+assert eda4_df['TransactionID'].equals(df['TransactionID'])
+assert df_final.drop(columns=other_numeric).isna().sum().sum()==0
+print("Expected columns:", 184 + len(other_numeric), "| actual:", df_final.shape[1] - 1)
+print("Final shape check:", df_final.shape)
 
 # Step 1: drop original raw categorical columns (keep only their _encoded / one-hot versions)
 df_final = df_final.drop(columns=[c for c in all_categorical_cols if c in df_final.columns])
 
 # Step 2: drop TransactionID — only needed it for the merge, not as a model feature
+assert df['TransactionDT'].is_monotonic_increasing           # clean_data is time-sorted
+assert eda4_df['TransactionID'].equals(df['TransactionID'])   # same rows, same order
 df_final = df_final.drop(columns=['TransactionID'])
 
 # Step 3: export
-df_final.to_csv(r"C:\Users\krrishmalhan122\AlphaDefense\eda5_output.csv", index=False)
+assert df['TransactionDT'].is_monotonic_increasing           # clean_data is time-sorted
+assert eda4_df['TransactionID'].equals(df['TransactionID'])   # same rows, same order
+
+# Step 3: export
+df_final.to_csv(r"C:\Users\pc\eda5.1_output.csv", index=False)
 
 print("Final shape:", df_final.shape)
 print("Final columns:", df_final.columns.tolist())
