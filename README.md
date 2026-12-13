@@ -89,4 +89,4 @@ Author
 
 Krrish Malhan, B.Tech CSE (AI and ML), targeting ML engineering roles in fraud and risk. LinkedIn · krrish.malhan.05@gmail.com  
 
-![Alt text](.phase0_python_foundations/Alphadefense_working.svg)
+![Alt text](./assets/Alphadefense_working.svg)
