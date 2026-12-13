@@ -87,4 +87,6 @@ FinGuard AI	April to June 2027	Takes AlphaDefense's review-queue flags and draft
 Inference Lab	June to July 2027	C++ inference benchmarking of a trained model through ONNX Runtime and TensorRT, with FP16 and INT8 and P50/P99 latency. Planned.
 Author
 
-Krrish Malhan, B.Tech CSE (AI and ML), targeting ML engineering roles in fraud and risk. LinkedIn · krrish.malhan.05@gmail.com        
+Krrish Malhan, B.Tech CSE (AI and ML), targeting ML engineering roles in fraud and risk. LinkedIn · krrish.malhan.05@gmail.com  
+
+phase0_python_foundations/Alphadefense_working.svg
